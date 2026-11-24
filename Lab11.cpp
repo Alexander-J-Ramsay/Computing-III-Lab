@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <cstdlib>
 
 // using declarations
 using std::ostream;
@@ -25,33 +26,33 @@ class UMLPerson { // base class
 	public:
 		// constructors and destructor
 	    UMLPerson() : _firstName("NoName"), _lastName("NoName"), _address("NoAddress"), _IDNumber(0) {}
-		
+
         UMLPerson(string firstName, string lastName, string address, unsigned IDNumber) :
 			_firstName(firstName), _lastName(lastName), _address(address), _IDNumber(IDNumber) {}
-			
+
 		UMLPerson(const UMLPerson&); // copy constructor
-			
+
 		~UMLPerson();
-		
+
 		// Implements lexicographic comparison of UMLPerson objects based on last name
 		bool operator< (const UMLPerson& rhs) const { return this->_lastName < rhs._lastName; }
-		
+
 		// Implements equality based on IDNumber
 		bool operator== (const UMLPerson& rhs) const { return this->_IDNumber == rhs._IDNumber; }
 		bool operator== (const unsigned rhs) const { return this->_IDNumber == rhs; }
-		
+
 		// accessor functions
 	    string getFirstName() const { return _firstName; }
         string getLastName() const { return _lastName; }
 		string getAddress() const { return _address; }
 		unsigned getIDNumber() const { return _IDNumber; }
-		
+
 		void output(ostream& out) const { out << *this; }
-				
+
 	friend ostream& operator<< (ostream&, const UMLPerson&);
 	friend ofstream& operator<< (ofstream&, const UMLPerson&);
 	friend ifstream& operator>> (ifstream&, UMLPerson&);
-	
+
 	private:
 	    string _firstName;
         string _lastName;
@@ -77,26 +78,26 @@ UMLPerson::~UMLPerson() {
 
 
 ostream& operator<< (ostream& out, const UMLPerson& p) {
-    out << p._firstName << " " << p._lastName << " , " << p._address << ", " << p._IDNumber << endl;
-        
+    out << p._firstName << " " << p._lastName << ", " << p._address << ", " << p._IDNumber << endl;
+
     return out;
 }
 
 
 ofstream& operator<< (ofstream& out, const UMLPerson& p) {
     out << p._firstName << " " << p._lastName << " , " << p._address << ", " << p._IDNumber << endl;
-        
+
     return out;
 }
 
 
 ifstream& operator>> (ifstream& fin, UMLPerson& p) {
 	string addr, separator;
-	
+
 	fin >> p._firstName >> p._lastName >> separator;
-	
+
 	char c = fin.get(); // skip space after separator
-	
+
 	// get address (delimited by comma)
 	c = fin.get(); // first character of address
 	while (fin.good() && (c != ',')) {
@@ -104,9 +105,9 @@ ifstream& operator>> (ifstream& fin, UMLPerson& p) {
 		c = fin.get();
 	}
 	p._address = addr;
-	
+
 	fin >> p._IDNumber;
-	
+
 	return fin;
 }
 
@@ -119,13 +120,13 @@ vector<UMLPerson> inputUMLPeople(ifstream& ifs) {
 		ifs >> up; // get one UMLPerson from the file, and ignore to end of line
 		ifs.clear();
 		ifs.ignore(IGNORE_SIZE, '\n');
-		
+
 		if (!ifs.good()) // end of file?
 			break;
-		
+
 		uv.push_back(up);
 	} while (true);
-	
+
 	return uv;
 }
 
@@ -140,7 +141,7 @@ void outputUMLPeople(ofstream& ofs, const vector<UMLPerson>& uv) {
 // its output is already provided in lab11_input.txt
 void createUMLPeopleDB (void) {
 	vector<UMLPerson> uv;
-		
+
 	uv.push_back( UMLPerson("Sally", "Brown", "110 Canal Street", 12345678) );
 	uv.push_back( UMLPerson("Jimmy", "Smith", "99 Canal Street", 87654321) );
 	uv.push_back( UMLPerson("Mary", "Doe", "10 Maple Drive", 47100123) );
@@ -151,12 +152,12 @@ void createUMLPeopleDB (void) {
 	uv.push_back( UMLPerson("Hermione", "Granger", "55 Pine Avenue", 87654321) );
 	uv.push_back( UMLPerson("Luke", "Skywalker", "Tatooine", 51519030) );
 	uv.push_back( UMLPerson("Leia", "Organa", "Alderaan", 71590710) );
-	
+
 	// ofstream value constructor performs function of ofstream::open()
 	ofstream fout("lab11_input.txt", std::ofstream::out);
-	
+
 	outputUMLPeople(fout, uv);
-	
+
 	fout.close();
 }
 
@@ -168,9 +169,9 @@ vector<UMLPerson> loadUMLPeopleDB (void) {
 		cout << "File \"lab11_input.txt\" not found\n";
 		exit(-1);
 	}
-	
+
 	vector<UMLPerson> uv = inputUMLPeople(fin);
-	
+
 	fin.close();
 	return uv;
 }
@@ -189,10 +190,12 @@ void displayUMLPeopleDB(const vector<UMLPerson>& upDB) {
 bool compare_IDs (const UMLPerson& lhs, const UMLPerson& rhs)
 {
 	// *** You write it!
+	return lhs.getIDNumber() < rhs.getIDNumber();
 }
 
 void printFullName (const UMLPerson& p) {
 	// *** You write it!
+	cout << p.getFirstName() << " " << p.getLastName() << endl;
 }
 
 // Modify this driver program according to the directions given in the comments.
@@ -200,28 +203,29 @@ int main (void) {
 //	createUMLPeopleDB(); // not needed for Lab 11 - output is already in file lab11_input.txt
 
 	vector<UMLPerson> upDB = loadUMLPeopleDB();
-	
+
 	cout << "Original - ";
 	displayUMLPeopleDB(upDB);
-	
+
 	// Trying out STL algorithm stable_sort...
-	// *** You write it!
+	std::stable_sort(upDB.begin(), upDB.end());
 	cout << "After std::stable_sort with default comparison (by last name) - ";
 	displayUMLPeopleDB(upDB);
-	// *** You write it!
+
+	std::stable_sort(upDB.begin(), upDB.end(), compare_IDs);
 	cout << "After std::stable_sort using Compare function compare_IDs - ";
 	displayUMLPeopleDB(upDB);
 
 	// Trying out STL algorithm find...
 	cout << "Using std::find:\n";
-	// *** You write it!
-	
+
+
 	// Trying out STL algorithm minmax_element...
 	cout << "std::minmax_element in upDB using default comparison (by last name):\n";
 	// *** You write it!
 	cout << "std::minmax_element in upDB using Compare function compare_IDs:\n";
 	// *** You write it!
-	
+
 	// Trying out STL algorithm count...
 	unsigned keyID = 87654321;
 	int mycount = -1;
