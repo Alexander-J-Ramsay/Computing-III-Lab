@@ -216,16 +216,44 @@ int main(void) {
 	cout << "After std::stable_sort using Compare function compare_IDs - ";
 	displayUMLPeopleDB(upDB);
 
-	// Trying out STL algorithm find...
+	/	// Trying out STL algorithm find...
 	cout << "Using std::find:\n";
+	int id = 87654321;
+	auto iterator = std::find(upDB.begin(), upDB.end(), id);
+	if (iterator != upDB.end())
+	{
+		cout << "IDNumber " << id << " found in upDB for UMLPerson: " << *iterator;
+	}
+	else
+	{
+		cout << "IDNumber " << id << " not found in upDB\n";
+	}
+	id = 89283002;
+	iterator = std::find(upDB.begin(), upDB.end(), id);
+	if (iterator != upDB.end())
+	{
+		cout << "IDNumber " << id << " found in upDB for UMLPerson: " << *iterator << endl;
+	}
+	else
+	{
+		cout << "IDNumber " << id << " not found in upDB\n" << endl;
+	}
 
 
 	// Trying out STL algorithm minmax_element...
 	cout << "std::minmax_element in upDB using default comparison (by last name):\n";
-	// *** You write it!
-	cout << "std::minmax_element in upDB using Compare function compare_IDs:\n";
-	// *** You write it!
 
+	auto m1 = std::minmax_element(upDB.begin(), upDB.end());
+	cout << "min is " << *m1.first << "max is " << *m1.second;
+	cout << endl;
+
+
+	cout << "std::minmax_element in upDB using Compare function compare_IDs:\n";
+
+	auto m2 = std::minmax_element(upDB.begin(), upDB.end(), compare_IDs);
+	cout << "min is " << *m2.first << "max is " << *m2.second;
+	cout << endl;
+	
 	// Trying out STL algorithm count...
 	unsigned keyID = 87654321;
 	int mycount = -1;
