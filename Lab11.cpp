@@ -216,9 +216,9 @@ int main(void) {
 	cout << "After std::stable_sort using Compare function compare_IDs - ";
 	displayUMLPeopleDB(upDB);
 
-	/	// Trying out STL algorithm find...
+	// Trying out STL algorithm find...
 	cout << "Using std::find:\n";
-	int id = 87654321;
+	unsigned id = 87654321;
 	auto iterator = std::find(upDB.begin(), upDB.end(), id);
 	if (iterator != upDB.end())
 	{
@@ -256,13 +256,14 @@ int main(void) {
 	
 	// Trying out STL algorithm count...
 	unsigned keyID = 87654321;
-	int mycount = -1;
+	int mycount = std::count(upDB.begin(), upDB.end(), keyID);
 	// *** You write it!
 	cout << "Using std::count, IDNumber " << keyID << " appears " << mycount << " times in upDB.\n\n";
 
 	// Trying out STL algorithm for_each...
 	cout << "Using std::for_each to print full name of each person in upDB:\n";
 	// *** You write it!
+	std::for_each(upDB.begin(), upDB.end(), printFullName);
 
 	return 0;
 }
